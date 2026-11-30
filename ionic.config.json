@@ -1,0 +1,7 @@
+{
+  "name": "baloot-score",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "react-vite"
+}

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">حاسبة بلوت</string>
+    <string name="title_activity_main">حاسبة بلوت</string>
+    <string name="package_name">com.baloot.score</string>
+    <string name="custom_url_scheme">com.baloot.score</string>
+</resources>
