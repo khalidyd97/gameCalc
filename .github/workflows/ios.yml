@@ -1,0 +1,68 @@
+# Builds the iOS app on a macOS runner and uploads an unsigned .ipa.
+# An unsigned .ipa must be signed before it installs on an iPhone
+# (for example with Sideloadly or AltStore and a free Apple ID).
+name: iOS build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'ci/**']
+    paths-ignore: ['**.md']
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit tests
+        run: npx vitest run
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Copy web app into the iOS project
+        run: npx cap sync ios
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build iOS app (unsigned)
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package .ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry BalootScore-unsigned.ipa Payload
+          ls -lh BalootScore-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BalootScore-unsigned-ipa
+          path: BalootScore-unsigned.ipa
+          retention-days: 30
