@@ -27,7 +27,8 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          # Capacitor 9's CLI requires Node 24 or newer
+          node-version: 24
           cache: npm
 
       - name: Install dependencies
