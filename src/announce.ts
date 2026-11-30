@@ -1,19 +1,52 @@
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { Capacitor } from '@capacitor/core';
 
-/** What the device can do for Arabic speech. */
-export type VoiceStatus = 'ok' | 'missing' | 'unsupported';
+/**
+ * What the device can do for Arabic speech:
+ * - ok: a good Arabic voice is in use
+ * - basic: only Apple's basic (compact) Arabic voice is installed; a better one can be downloaded
+ * - missing: no Arabic voice at all
+ * - unsupported: no speech support
+ */
+export type VoiceStatus = 'ok' | 'basic' | 'missing' | 'unsupported';
 
 interface ArabicVoice {
   lang: string;
-  /** Index into the plugin's voice list (web only). */
+  /** Index into the plugin's voice list (web and iOS). */
   voice?: number;
+  quality: number;
+  apple: boolean;
+}
+
+interface VoiceInfo {
+  lang: string;
+  name?: string;
+  voiceURI?: string;
 }
 
 const norm = (l: string) => l.replace('_', '-').toLowerCase();
 const isArabic = (l: string) => norm(l).startsWith('ar');
-/** Prefer Saudi Arabic, then any other Arabic. */
-const rank = (l: string) => (norm(l) === 'ar-sa' ? 0 : 1);
+
+/** 3 premium, 2 enhanced, 1 basic or unknown. Apple puts the quality in the voice identifier. */
+export function voiceQuality(v: VoiceInfo): number {
+  const id = `${v.voiceURI ?? ''} ${v.name ?? ''}`.toLowerCase();
+  if (id.includes('premium')) return 3;
+  if (id.includes('enhanced')) return 2;
+  return 1;
+}
+const isApple = (v: VoiceInfo) => (v.voiceURI ?? '').startsWith('com.apple.');
+
+/** Best Arabic voice: highest quality first, then Saudi Arabic, then list order. */
+export function pickArabic(voices: VoiceInfo[]): ArabicVoice | null {
+  let best = -1;
+  const score = (v: VoiceInfo) => voiceQuality(v) * 10 + (norm(v.lang) === 'ar-sa' ? 1 : 0);
+  voices.forEach((v, i) => {
+    if (isArabic(v.lang) && (best < 0 || score(v) > score(voices[best]))) best = i;
+  });
+  if (best < 0) return null;
+  const v = voices[best];
+  return { lang: v.lang, voice: best, quality: voiceQuality(v), apple: isApple(v) };
+}
 
 /** Browsers load their voice list in the background; wait for it briefly. */
 function voicesReady(): Promise<void> {
@@ -34,19 +67,19 @@ function voicesReady(): Promise<void> {
 
 async function findArabic(): Promise<ArabicVoice | null | 'unsupported'> {
   try {
-    if (Capacitor.isNativePlatform()) {
+    const platform = Capacitor.getPlatform();
+    if (platform === 'android') {
+      // Android voice names don't carry a quality, so let the system pick its Arabic voice
       const { languages } = await TextToSpeech.getSupportedLanguages();
-      const ar = languages.filter(isArabic).sort((a, b) => rank(a) - rank(b));
-      return ar.length ? { lang: ar[0] } : null;
+      const ar = languages.filter(isArabic).sort((a, b) => (norm(a) === 'ar-sa' ? -1 : norm(b) === 'ar-sa' ? 1 : 0));
+      return ar.length ? { lang: ar[0], quality: 2, apple: false } : null;
     }
-    if (!('speechSynthesis' in window)) return 'unsupported';
-    await voicesReady();
+    if (platform === 'web') {
+      if (!('speechSynthesis' in window)) return 'unsupported';
+      await voicesReady();
+    }
     const { voices } = await TextToSpeech.getSupportedVoices();
-    let best = -1;
-    voices.forEach((v, i) => {
-      if (isArabic(v.lang) && (best < 0 || rank(v.lang) < rank(voices[best].lang))) best = i;
-    });
-    return best >= 0 ? { lang: voices[best].lang, voice: best } : null;
+    return pickArabic(voices);
   } catch {
     return 'unsupported';
   }
@@ -56,8 +89,8 @@ let cached: Promise<ArabicVoice | null | 'unsupported'> | null = null;
 function arabic() {
   if (!cached) {
     cached = findArabic().then((r) => {
-      // a missing voice may still be installed later, so look again next time
-      if (r === null) cached = null;
+      // look again next time when there's no voice or only a basic one: a better one may be downloaded meanwhile
+      if (r === null || (r !== 'unsupported' && r.quality < 2)) cached = null;
       return r;
     });
   }
@@ -67,10 +100,11 @@ function arabic() {
 export async function arabicVoiceStatus(): Promise<VoiceStatus> {
   const r = await arabic();
   if (r === 'unsupported') return 'unsupported';
-  return r ? 'ok' : 'missing';
+  if (!r) return 'missing';
+  return r.apple && r.quality < 2 ? 'basic' : 'ok';
 }
 
-/** Speak an announcement in Arabic. Stays silent when the device has no Arabic voice. */
+/** Speak an announcement in Arabic with the best voice available. Silent when there is no Arabic voice. */
 export async function announce(text: string): Promise<void> {
   try {
     const ar = await arabic();

@@ -172,6 +172,8 @@ ion-content.carpet::part(scroll) {
   gap: 12px;
 }
 .entry .col input {
+  /* numbers are typed and read left to right, even in the Arabic layout */
+  direction: ltr;
   width: 100%;
   text-align: center;
   font-size: 1.6rem;
@@ -329,6 +331,31 @@ ion-content.carpet::part(scroll) {
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
+}
+
+.voice-note.tip {
+  background: rgba(23, 70, 63, 0.08);
+  border-color: rgba(23, 70, 63, 0.35);
+}
+.voice-note.tip b {
+  font-size: 0.88rem;
+}
+
+/* سجّل floats above the on-screen keyboard while a points box is focused */
+.add.floating {
+  position: fixed;
+  left: max(16px, env(safe-area-inset-left, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+  width: auto;
+  max-width: 404px;
+  margin: 0 auto 8px;
+  z-index: 40;
+  box-shadow:
+    0 3px 0 rgba(0, 0, 0, 0.3),
+    0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.add-spacer {
+  height: 50px;
 }
 
 /* entry mode switch + advanced input */

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 
 import { cardTotal, EMPTY_PROJECTS, HandResult, Mode, Mult, Projects, scoreHand, Team } from '../calc';
+import SaveButton from './SaveButton';
 
 interface Props {
   onAdd: (us: number, them: number, result: HandResult) => void;
@@ -241,9 +242,7 @@ const AdvancedEntry: React.FC<Props> = ({ onAdd }) => {
         )}
       </div>
 
-      <button className="add" type="submit" disabled={!result.ok}>
-        سجّل
-      </button>
+      <SaveButton disabled={!result.ok} />
     </form>
   );
 };

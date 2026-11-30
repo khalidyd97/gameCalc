@@ -14,11 +14,13 @@ import {
 import { HandResult } from '../calc';
 import AdvancedEntry from '../components/AdvancedEntry';
 import Celebration from '../components/Celebration';
+import SaveButton from '../components/SaveButton';
 import { archiveGame, loadRows, Row, saveRows, sum, TARGET } from '../storage';
 import './Home.css';
 
 const SOUND_KEY = 'baloot-score-sound';
 const ENTRY_KEY = 'baloot-score-entry-mode';
+const VOICE_TIP_KEY = 'baloot-score-voice-tip';
 const CHIPS = [16, 26, 25, 44];
 
 function loadAdvanced(): boolean {
@@ -49,6 +51,21 @@ const Home: React.FC = () => {
   const [sound, setSound] = useState(loadSound);
   const [advanced, setAdvanced] = useState(loadAdvanced);
   const [voice, setVoice] = useState<VoiceStatus>('ok');
+  const [voiceTipHidden, setVoiceTipHidden] = useState(() => {
+    try {
+      return localStorage.getItem(VOICE_TIP_KEY) === 'hidden';
+    } catch {
+      return false;
+    }
+  });
+  function hideVoiceTip() {
+    setVoiceTipHidden(true);
+    try {
+      localStorage.setItem(VOICE_TIP_KEY, 'hidden');
+    } catch {
+      /* storage unavailable */
+    }
+  }
   const [armed, setArmed] = useState(false);
   const [party, setParty] = useState<{ team: 'us' | 'them'; key: number } | null>(null);
   const armTimer = useRef<number | undefined>(undefined);
@@ -202,7 +219,20 @@ const Home: React.FC = () => {
           </div>
           <div className="sub">اللعبة على {TARGET}</div>
 
-          {sound && voice !== 'ok' && (
+          {sound && voice === 'basic' && !voiceTipHidden && (
+            <div className="voice-note tip" role="status">
+              <b>صوت أوضح للإعلانات</b>
+              <span>
+                في الآيفون: الإعدادات ← تسهيلات الاستخدام ← المحتوى المنطوق ← الأصوات ← العربية، ونزّل صوت «ماجد» المحسّن
+                أو الممتاز. التطبيق يستخدمه لحاله بعد التنزيل.
+              </span>
+              <button type="button" onClick={hideVoiceTip}>
+                تمام
+              </button>
+            </div>
+          )}
+
+          {sound && voice !== 'ok' && voice !== 'basic' && (
             <div className="voice-note" role="status">
               {voice === 'unsupported'
                 ? 'هذا المتصفح ما يدعم النطق، فالإعلانات الصوتية ما راح تشتغل.'
@@ -332,9 +362,7 @@ const Home: React.FC = () => {
                   </div>
                 </div>
               </div>
-              <button className="add" type="submit">
-                سجّل
-              </button>
+              <SaveButton />
             </form>
           )}
 
