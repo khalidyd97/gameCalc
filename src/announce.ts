@@ -134,3 +134,25 @@ export function openVoiceInstall(): void {
 }
 
 export const canOpenVoiceInstall = () => Capacitor.getPlatform() === 'android';
+
+const UNLOCK_EVENTS = ['touchend', 'pointerup', 'click', 'keydown'] as const;
+
+/**
+ * Web only. Safari (and the iPhone home-screen app) only lets a page speak if speech is first started
+ * straight from a tap. Announcements look up the best voice before speaking, which can break that link,
+ * so on the very first tap this plays a silent utterance right away; after that every announcement is allowed.
+ */
+export function unlockSpeechOnFirstTap(): void {
+  if (Capacitor.isNativePlatform() || !('speechSynthesis' in window)) return;
+  const unlock = () => {
+    UNLOCK_EVENTS.forEach((e) => document.removeEventListener(e, unlock, true));
+    try {
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0;
+      window.speechSynthesis.speak(u);
+    } catch {
+      /* speech not available */
+    }
+  };
+  UNLOCK_EVENTS.forEach((e) => document.addEventListener(e, unlock, { capture: true, passive: true }));
+}

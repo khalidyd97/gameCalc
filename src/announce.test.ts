@@ -49,6 +49,32 @@ describe('Arabic voice quality', () => {
   });
 });
 
+describe('speech unlock on first tap', () => {
+  test('plays one silent utterance on the first tap only', async () => {
+    const spoken: { text: string; volume: number }[] = [];
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: { speak: (u: { text: string; volume: number }) => spoken.push(u), getVoices: () => [] },
+    });
+    class Utterance {
+      text: string;
+      volume = 1;
+      constructor(t: string) {
+        this.text = t;
+      }
+    }
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable: true, value: Utterance });
+    const m = await load();
+    m.unlockSpeechOnFirstTap();
+    expect(spoken).toHaveLength(0);
+    document.dispatchEvent(new Event('touchend'));
+    document.dispatchEvent(new Event('click'));
+    document.dispatchEvent(new Event('touchend'));
+    expect(spoken).toHaveLength(1);
+    expect(spoken[0].volume).toBe(0);
+  });
+});
+
 describe('voice status', () => {
   beforeEach(() => {
     Object.defineProperty(window, 'speechSynthesis', {

@@ -3,6 +3,9 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 
 import App from './App';
+import { unlockSpeechOnFirstTap } from './announce';
+
+unlockSpeechOnFirstTap();
 
 const container = document.getElementById('root');
 const root = createRoot(container!);
