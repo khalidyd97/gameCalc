@@ -512,6 +512,110 @@ ion-content.carpet::part(scroll) {
   cursor: default;
 }
 
+/* install invitation (web only) */
+.install-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-areas: 'icon text' 'actions actions';
+  gap: 8px 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(44, 33, 25, 0.06);
+  border: 1px solid var(--line);
+}
+.install-card img {
+  grid-area: icon;
+  border-radius: 10px;
+}
+.install-text {
+  grid-area: text;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--mute);
+}
+.install-text b {
+  color: var(--ink);
+  font-size: 0.92rem;
+}
+.install-text ion-icon {
+  vertical-align: -2px;
+  color: var(--ink);
+}
+.install-actions {
+  grid-area: actions;
+  display: flex;
+  gap: 8px;
+}
+.install-actions button {
+  flex: 1;
+  border-radius: 8px;
+  padding: 7px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1.5px solid var(--ink);
+  background: transparent;
+}
+.install-actions .install-go {
+  background: var(--ink);
+  color: var(--paper) !important;
+}
+
+/* update / offline notices (web only) */
+.pwa-toast {
+  position: fixed;
+  z-index: 60;
+  left: max(16px, env(safe-area-inset-left, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  max-width: 420px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  animation: toastIn 0.3s ease-out both;
+}
+.pwa-toast span {
+  flex: 1;
+}
+.pwa-toast button {
+  border: 1px solid rgba(245, 238, 220, 0.4);
+  background: transparent;
+  color: var(--paper);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pwa-toast button.go {
+  background: var(--saffron);
+  border-color: var(--saffron);
+  color: var(--ink);
+}
+@keyframes toastIn {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pwa-toast {
+    animation: none;
+  }
+}
+
 /* winner celebration */
 .celebration {
   position: fixed;

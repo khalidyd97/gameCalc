@@ -14,6 +14,7 @@ import {
 import { HandResult } from '../calc';
 import AdvancedEntry from '../components/AdvancedEntry';
 import Celebration from '../components/Celebration';
+import InstallBanner from '../components/InstallBanner';
 import SaveButton from '../components/SaveButton';
 import { archiveGame, loadRows, Row, saveRows, sum, TARGET } from '../storage';
 import './Home.css';
@@ -218,6 +219,8 @@ const Home: React.FC = () => {
             </button>
           </div>
           <div className="sub">اللعبة على {TARGET}</div>
+
+          <InstallBanner />
 
           {sound && voice === 'basic' && !voiceTipHidden && (
             <div className="voice-note tip" role="status">

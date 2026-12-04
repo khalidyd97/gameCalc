@@ -1,10 +1,14 @@
-import { Capacitor } from '@capacitor/core';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 
 import App from './App';
 import { unlockSpeechOnFirstTap } from './announce';
+import { startPwa } from './pwa';
 
+// Web version only (both do nothing inside the Android and iOS apps):
+// offline support, install and update prompts, and unlocking speech on the first tap.
+// Started before rendering so the browser's early install event isn't missed.
+startPwa();
 unlockSpeechOnFirstTap();
 
 const container = document.getElementById('root');
@@ -14,9 +18,3 @@ root.render(
     <App />
   </React.StrictMode>,
 );
-
-// Offline support and "add to home screen" for the web version only;
-// the Android and iOS apps already ship their files inside the app.
-if (!Capacitor.isNativePlatform() && import.meta.env.PROD) {
-  import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true }));
-}

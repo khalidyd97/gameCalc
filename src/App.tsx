@@ -4,6 +4,7 @@ import { IonApp, IonRouterOutlet, setupIonicReact } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
 import { Navigate, Route } from 'react-router-dom';
 
+import PwaToasts from './components/PwaToasts';
 import History from './pages/History';
 import Home from './pages/Home';
 
@@ -60,6 +61,7 @@ const App: React.FC = () => (
         <Route path="/" element={<Navigate to="/home" replace />} />
       </IonRouterOutlet>
     </IonReactRouter>
+    <PwaToasts />
   </IonApp>
 );
 
